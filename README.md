@@ -21,7 +21,7 @@ Use Python, Node.js, Docker Compose and a Groq key. Run with synthetic inputs on
 2. In backend, create an ignored .env with SECRET_KEY (random signing secret), POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_SERVER=127.0.0.1, POSTGRES_PORT=5433, POSTGRES_DB, REDIS_URL, QDRANT_HOST, QDRANT_PORT, GROQ_API_KEY and OPENAI_API_KEY (currently required by settings but not used for inference).
 3. Run `cd backend`, `python -m venv .venv`, activate it, then `pip install -r requirements.txt`.
 4. Export EAIOS_ADMIN_EMAIL and EAIOS_ADMIN_PASSWORD (at least 16 characters) in the shell and run `python -m app.initial_data`. Previously seeded accounts and database passwords must be rotated separately.
-5. Run `uvicorn app.main:app --reload --port 8000`. In a separate terminal, from frontend, run `npm install` and `npm run dev`; open /login.
+5. Run `uvicorn app.main:app --reload --port 8000`. In a separate terminal, from frontend, run `npm install` and `npm run dev`; set `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1` in an ignored frontend `.env.local` before starting; open /login.
 
 Never commit real credentials. Do not expose the development services to the internet.
 
