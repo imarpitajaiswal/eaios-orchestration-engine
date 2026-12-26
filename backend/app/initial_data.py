@@ -1,35 +1,32 @@
+import logging
+import os
+
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.models.user import User
 from app.core.security import get_password_hash
-import logging
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def init_db(db: Session) -> None:
-    # Checking for the root enterprise administrator
-    user = db.query(User).filter(User.email == "arpita.jaiswal@eaios.com").first()
-    if not user:
-        user = User(
-            email="arpita.jaiswal@eaios.com",
-            hashed_password=get_password_hash("ExecutiveAccess2026!"),
-            full_name="Arpita Jaiswal",
-            is_superuser=True,
-        )
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-        logger.info("Superuser created successfully.")
-    else:
-        logger.info("Superuser already exists in the database.")
+    email = os.environ.get("EAIOS_ADMIN_EMAIL")
+    password = os.environ.get("EAIOS_ADMIN_PASSWORD")
+    if not email or not password or len(password) < 16:
+        raise RuntimeError("Set EAIOS_ADMIN_EMAIL and EAIOS_ADMIN_PASSWORD (at least 16 characters).")
+    if db.query(User).filter(User.email == email).first():
+        logger.info("Administrator already exists; rotate existing passwords separately.")
+        return
+    user = User(email=email, hashed_password=get_password_hash(password),
+                full_name="Administrator", is_superuser=True)
+    db.add(user)
+    db.commit()
+    logger.info("Administrator created.")
 
 def main() -> None:
-    logger.info("Initializing enterprise database seed...")
+    logging.basicConfig(level=logging.INFO)
     db = SessionLocal()
     try:
         init_db(db)
-        logger.info("Database seeding complete.")
     finally:
         db.close()
 
