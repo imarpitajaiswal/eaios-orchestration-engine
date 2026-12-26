@@ -1,6 +1,6 @@
 from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import PostgresDsn, computed_field
+from pydantic import PostgresDsn, computed_field, Field
 from pydantic_core import MultiHostUrl
 
 class Settings(BaseSettings):
@@ -10,9 +10,9 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     
     # Security Variables
-    SECRET_KEY: str
+    SECRET_KEY: str = Field(min_length=32)
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 10080
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # Postgres Variables
     POSTGRES_USER: str
@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     QDRANT_PORT: int
     
     # Intelligence Variables
-    OPENAI_API_KEY: str
+    OPENAI_API_KEY: Optional[str] = None
 
     model_config = SettingsConfigDict(
         env_file=".env", 
