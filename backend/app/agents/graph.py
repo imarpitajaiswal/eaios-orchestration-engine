@@ -11,14 +11,14 @@ class AgentState(TypedDict):
 # 2. Define the Core Reasoning Node
 def call_groq_engine(state: AgentState):
     """
-    Executes the live Groq Llama 3 70B model against the current historical message state.
+    Executes the configured Groq model against conversation state.
     """
     messages = state["messages"]
     
     # Optional: Inject an executive system prompt if the history is fresh
     if len(messages) == 1:
         messages = [
-            HumanMessage(content="System Prompt: You are EAIOS, an advanced enterprise orchestration intelligence layer running Llama 3. Execute all commands with precision.")
+            HumanMessage(content="System Prompt: You are EAIOS, an advanced enterprise orchestration intelligence layer using the configured language model. Execute all commands with precision.")
         ] + messages
 
     response = llm_router.invoke(messages)
