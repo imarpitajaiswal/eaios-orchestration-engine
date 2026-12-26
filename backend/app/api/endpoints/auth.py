@@ -1,3 +1,5 @@
+import jwt
+from app.core.config import settings
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -34,13 +36,23 @@ def login_access_token(
         "token_type": "bearer",
     }
 
-# 2. A Protected Route
-# The `Depends(oauth2_scheme)` acts as the bouncer. It requires a valid JWT to enter.
+def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+    unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+                                   detail="Invalid or expired access token",
+                                   headers={"WWW-Authenticate": "Bearer"})
+    try:
+        claims = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM],
+                            options={"require": ["exp", "sub"]})
+        subject = claims["sub"]
+        if not isinstance(subject, str) or not subject:
+            raise unauthorized
+    except jwt.InvalidTokenError:
+        raise unauthorized
+    user = db.query(User).filter(User.email == subject).first()
+    if user is None or not user.is_active:
+        raise unauthorized
+    return user
+
 @router.get("/verify-token")
-def verify_secure_access(token: str = Depends(oauth2_scheme)):
-    """Test endpoint to verify the cryptographic padlock is working."""
-    return {
-        "status": "success", 
-        "message": "Cryptographic handshake verified.", 
-        "token": token
-    }
+def verify_secure_access(user: User = Depends(get_current_user)):
+    return {"status": "success", "message": "Access token verified."}
