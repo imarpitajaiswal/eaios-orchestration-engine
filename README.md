@@ -8,7 +8,7 @@ Next.js login/chat UI → FastAPI → LangGraph single reasoning node → Groq L
 
 - [Graph](backend/app/agents/graph.py): a single-node conversation workflow with an in-memory LangGraph checkpointer.
 - [API](backend/app/api/endpoints/chat.py): accepts prompts and returns model responses.
-- [Authentication](backend/app/api/endpoints/auth.py): database-backed login and JWT issuance; protected-route token verification needs hardening before deployment.
+- [Authentication](backend/app/api/endpoints/auth.py): database-backed login, JWT issuance, signature/expiry checks and active-user validation.
 - [Database](backend/app/db/database.py): SQLAlchemy and PostgreSQL for user records.
 - [Frontend](frontend/app/chat/page.tsx): chat UI with bearer-token requests.
 - [Infrastructure](docker-compose.yml): local PostgreSQL, Redis and Qdrant services. Redis and Qdrant are provisioned, not integrated into the graph.
@@ -27,6 +27,6 @@ Never commit real credentials. Do not expose the development services to the int
 
 ## Limitations and next steps
 
-This is not a production or zero-trust system. The current graph does not implement multiple agents, tool routing, durable checkpoints or RAG. Harden JWT verification, restrict CORS, avoid token storage in browser localStorage, and add authentication and workflow tests before public deployment. End-to-end execution has not been independently verified in this review.
+This is not a production or zero-trust system. The current graph does not implement multiple agents, tool routing, durable checkpoints or RAG. Add regression tests for JWT verification, restrict CORS, avoid token storage in browser localStorage, and add workflow tests before public deployment. End-to-end execution has not been independently verified in this review.
 
 [GitHub profile](https://github.com/imarpitajaiswal) · [LinkedIn](https://www.linkedin.com/in/imarpitajaiswal/)
